@@ -1,0 +1,169 @@
+
+<style>
+  :root { --step-count: 6; }
+  .wrap { max-width: 680px; padding: 1.5rem 0; }
+  .progress { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+  .pip { flex: 1; height: 4px; border-radius: 2px; background: var(--color-border-tertiary); transition: background .3s; }
+  .pip.done { background: var(--color-text-info); }
+  .pip.active { background: var(--color-text-info); opacity: .5; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .step-tag { font-size: 11px; color: var(--color-text-secondary); letter-spacing: .04em; margin-bottom: .4rem; }
+  .step-title { font-size: 19px; font-weight: 500; color: var(--color-text-primary); margin-bottom: .6rem; }
+  .step-body { font-size: 14px; color: var(--color-text-secondary); line-height: 1.65; }
+  .step-body b { color: var(--color-text-primary); font-weight: 500; }
+  .actors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: .9rem; }
+  .actor { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: .6rem .75rem; text-align: center; }
+  .actor .icon { font-size: 22px; margin-bottom: 4px; }
+  .actor .name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+  .actor .desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+  .factors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: .9rem; }
+  .factor { border-radius: var(--border-radius-md); padding: .7rem .9rem; }
+  .factor .label { font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+  .factor .val { font-size: 20px; font-weight: 500; }
+  .factor .sub { font-size: 11px; margin-top: 2px; }
+  .f-ipc { background: #E6F1FB; color: #0C447C; }
+  .f-prod { background: #EAF3DE; color: #27500A; }
+  .f-pib { background: #FAEEDA; color: #633806; }
+  .f-otro { background: #EEEDFE; color: #3C3489; }
+  .timeline { margin-top: .9rem; }
+  .tl-item { display: flex; gap: 10px; margin-bottom: 10px; align-items: flex-start; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .tl-text { font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+  .tl-text b { color: var(--color-text-primary); font-weight: 500; }
+  .formula-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: .9rem 1rem; margin-top: .9rem; font-size: 14px; color: var(--color-text-primary); text-align: center; line-height: 1.8; }
+  .formula-box .eq { font-size: 17px; font-weight: 500; }
+  .outcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: .9rem; }
+  .outcome { border-radius: var(--border-radius-md); padding: .7rem .9rem; }
+  .outcome .ot { font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+  .outcome .od { font-size: 12px; }
+  .o-acuerdo { background: #EAF3DE; color: #27500A; }
+  .o-decreto { background: #FAECE7; color: #4A1B0C; }
+  .example-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: .9rem 1rem; margin-top: .9rem; }
+  .ex-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .ex-row:last-child { border-bottom: none; font-weight: 500; font-size: 14px; color: var(--color-text-primary); }
+  .ex-label { color: var(--color-text-secondary); }
+  .ex-val { color: var(--color-text-primary); font-weight: 500; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; }
+  .nav-btn { background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 7px 18px; font-size: 13px; cursor: pointer; color: var(--color-text-primary); transition: background .15s; }
+  .nav-btn:hover { background: var(--color-background-secondary); }
+  .nav-btn:disabled { opacity: .3; cursor: default; }
+  .nav-btn.primary { border-color: var(--color-border-info); color: var(--color-text-info); }
+  .counter { font-size: 12px; color: var(--color-text-secondary); }
+  .ask-btn { display: inline-block; margin-top: .9rem; background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 14px; font-size: 12px; cursor: pointer; color: var(--color-text-secondary); transition: background .15s; }
+  .ask-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<div class="wrap">
+  <div class="progress" id="progress"></div>
+  <div id="step-container"></div>
+  <div class="nav">
+    <button class="nav-btn" id="btn-prev" onclick="go(-1)">← Anterior</button>
+    <span class="counter" id="counter">1 / 6</span>
+    <button class="nav-btn primary" id="btn-next" onclick="go(1)">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+const steps = [
+  {
+    tag: "Paso 1 de 6 · El punto de partida",
+    title: "¿Por qué existe el salario mínimo?",
+    body: `El salario mínimo es <b>el ingreso más bajo que un empleador puede pagarle legalmente a un trabajador</b> en Colombia. Existe para garantizar que todas las personas puedan cubrir sus necesidades básicas: alimentación, vivienda, salud y educación.<br><br>En Colombia, el salario mínimo se revisa <b>una vez al año</b>, al finalizar cada diciembre, y rige desde el 1 de enero del año siguiente.<br><br>Pero... ¿quién decide cuánto sube? Ahí es donde se pone interesante.`,
+    extra: `<button class="ask-btn" onclick="sendPrompt('¿Desde cuándo existe el salario mínimo en Colombia?')">¿Desde cuándo existe? ↗</button>`
+  },
+  {
+    tag: "Paso 2 de 6 · Los actores",
+    title: "¿Quién decide el salario mínimo?",
+    body: `No lo decide una sola persona. Existe una mesa de negociación oficial llamada la <b>Comisión de Concertación de Políticas Salariales y Laborales</b>. En ella se sientan tres grupos:`,
+    extra: `<div class="actors">
+      <div class="actor"><div class="icon">🏛️</div><div class="name">Gobierno</div><div class="desc">Ministerio de Trabajo y Hacienda. Modera y presenta propuestas.</div></div>
+      <div class="actor"><div class="icon">🏭</div><div class="name">Empleadores</div><div class="desc">Gremios como ANDI, Fenalco, Acopi. Representan a las empresas.</div></div>
+      <div class="actor"><div class="icon">👷</div><div class="name">Trabajadores</div><div class="desc">Centrales obreras como CUT, CGT, CTC. Representan a los empleados.</div></div>
+    </div><button class="ask-btn" onclick="sendPrompt('¿Qué es la Comisión de Concertación de Políticas Salariales en Colombia?')">Más sobre la Comisión ↗</button>`
+  },
+  {
+    tag: "Paso 3 de 6 · Los ingredientes",
+    title: "¿Qué factores se tienen en cuenta?",
+    body: `Para proponer un número, cada parte usa <b>datos económicos reales</b>. Los más importantes son:`,
+    extra: `<div class="factors">
+      <div class="factor f-ipc"><div class="label">Inflación (IPC)</div><div class="val">El más importante</div><div class="sub">¿Cuánto subió el costo de vida este año?</div></div>
+      <div class="factor f-prod"><div class="label">Productividad</div><div class="val">Cuánto produce</div><div class="sub">¿Los trabajadores generaron más valor?</div></div>
+      <div class="factor f-pib"><div class="label">Crecimiento del PIB</div><div class="val">¿Creció la economía?</div><div class="sub">Si la torta creció, ¿les toca más a todos?</div></div>
+      <div class="factor f-otro"><div class="label">Meta de inflación</div><div class="val">Banco de la República</div><div class="sub">¿A dónde quiere llegar la inflación?</div></div>
+    </div><button class="ask-btn" onclick="sendPrompt('¿Cómo afecta la inflación al ajuste del salario mínimo en Colombia?')">¿Cómo afecta la inflación? ↗</button>`
+  },
+  {
+    tag: "Paso 4 de 6 · La fórmula",
+    title: "La lógica detrás del número",
+    body: `Aunque no existe una fórmula legal fija, la lógica económica que se usa es bastante intuitiva. Si la vida se encareció un 7%, el salario debería subir <b>al menos</b> ese 7% para que el trabajador no pierda poder de compra. Luego se discute si se suma algo más por productividad.`,
+    extra: `<div class="formula-box">
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:6px">Lógica general del ajuste</div>
+      <div class="eq">Salario nuevo ≈ Salario actual × (1 + Inflación pasada + Productividad)</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:8px">Ejemplo: si el salario era $1.300.000 y la inflación fue 9,28%,<br>el piso de negociación ronda los $1.420.000</div>
+    </div><button class="ask-btn" onclick="sendPrompt('¿Qué pasó con el salario mínimo en Colombia en 2024 y 2025?')">¿Cuánto ha subido en años recientes? ↗</button>`
+  },
+  {
+    tag: "Paso 5 de 6 · La negociación",
+    title: "¿Cómo se llega al acuerdo?",
+    body: `La Comisión se reúne varias veces en noviembre y diciembre. El proceso tiene un <b>límite de tiempo</b>: deben llegar a un acuerdo antes del 31 de diciembre. Si no lo logran, el gobierno decide por decreto.`,
+    extra: `<div class="timeline">
+      <div class="tl-item"><div class="tl-dot" style="background:#378ADD"></div><div class="tl-text"><b>Octubre:</b> El DANE publica datos de inflación y el Banco de la República los de productividad.</div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:#378ADD"></div><div class="tl-text"><b>Noviembre:</b> La Comisión inicia sesiones. Cada parte presenta su propuesta con sus argumentos.</div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:#1D9E75"></div><div class="tl-text"><b>Diciembre:</b> Rondas de negociación. Trabajadores piden más, empleadores piden menos, el gobierno busca el punto medio.</div></div>
+      <div class="tl-item"><div class="tl-dot" style="background:#BA7517"></div><div class="tl-text"><b>31 de diciembre:</b> Fecha límite. ¿Acuerdo o decreto?</div></div>
+    </div><div class="outcome-grid">
+      <div class="outcome o-acuerdo"><div class="ot">Si hay acuerdo ✓</div><div class="od">Las tres partes firman. Tiene más legitimidad y respaldo social.</div></div>
+      <div class="outcome o-decreto"><div class="ot">Si no hay acuerdo</div><div class="od">El Gobierno fija el salario por decreto. Es legal pero menos popular.</div></div>
+    </div>`
+  },
+  {
+    tag: "Paso 6 de 6 · Un ejemplo real",
+    title: "Veámoslo con números reales",
+    body: `Para el año 2024, Colombia vivió una negociación intensa. La inflación del 2023 cerró en <b>9,28%</b>, lo que ponía el piso muy alto. Así fue el resultado:`,
+    extra: `<div class="example-box">
+      <div class="ex-row"><span class="ex-label">Salario mínimo 2023</span><span class="ex-val">$1.160.000</span></div>
+      <div class="ex-row"><span class="ex-label">Inflación 2023 (IPC)</span><span class="ex-val">9,28%</span></div>
+      <div class="ex-row"><span class="ex-label">Incremento pactado</span><span class="ex-val">12%</span></div>
+      <div class="ex-row"><span class="ex-label">Salario mínimo 2024</span><span class="ex-val">$1.300.000</span></div>
+    </div><div style="font-size:13px;color:var(--color-text-secondary);margin-top:10px;line-height:1.6">El incremento fue superior a la inflación, lo que significa que los trabajadores <b>ganaron algo de poder adquisitivo real</b>. Para 2025 el ajuste fue del 9,54%, llegando a $1.423.500.</div>
+    <button class="ask-btn" onclick="sendPrompt('¿Cuál es el salario mínimo en Colombia en 2026?')">¿Y en 2026? ↗</button>`
+  }
+];
+
+let current = 0;
+
+function render() {
+  const s = steps[current];
+  const prog = document.getElementById('progress');
+  prog.innerHTML = '';
+  for (let i = 0; i < steps.length; i++) {
+    const d = document.createElement('div');
+    d.className = 'pip' + (i < current ? ' done' : i === current ? ' active' : '');
+    prog.appendChild(d);
+  }
+  document.getElementById('step-container').innerHTML = `
+    <div class="card">
+      <div class="step-tag">${s.tag}</div>
+      <div class="step-title">${s.title}</div>
+      <div class="step-body">${s.body}</div>
+      ${s.extra || ''}
+    </div>`;
+  document.getElementById('counter').textContent = `${current + 1} / ${steps.length}`;
+  document.getElementById('btn-prev').disabled = current === 0;
+  const nb = document.getElementById('btn-next');
+  if (current === steps.length - 1) {
+    nb.textContent = 'Tengo una pregunta ↗';
+    nb.onclick = () => sendPrompt('Tengo una pregunta sobre cómo se fija el salario mínimo en Colombia');
+  } else {
+    nb.textContent = 'Siguiente →';
+    nb.onclick = () => go(1);
+  }
+}
+
+function go(dir) {
+  current = Math.max(0, Math.min(steps.length - 1, current + dir));
+  render();
+}
+
+render();
+</script>
